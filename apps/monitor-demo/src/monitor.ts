@@ -1,4 +1,4 @@
-import { createMonitor } from 'minitor-sdk'
+import { createMonitor } from 'monitor-sdk'
 import {
   aiStreamPlugin,
   behaviorPlugins,
@@ -8,7 +8,7 @@ import {
   reactProfilerPlugin,
   recordScreenPlugin,
   stabilityPlugins,
-} from 'minitor-sdk/plugins'
+} from 'monitor-sdk/plugins'
 
 export const REPORT_URL =
   import.meta.env.VITE_MONITOR_REPORT_URL?.trim() || 'http://127.0.0.1:8080/api/v1/events/batch'

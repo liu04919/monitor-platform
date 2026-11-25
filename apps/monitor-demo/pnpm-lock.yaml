@@ -8,7 +8,7 @@ importers:
 
   .:
     dependencies:
-      minitor-sdk:
+      monitor-sdk:
         specifier: link:../../packages/monitor-sdk
         version: link:../../packages/monitor-sdk
       react:

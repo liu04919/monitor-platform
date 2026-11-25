@@ -334,7 +334,7 @@ export const monitor = createMonitor({
   batchSize: 1,
   plugins: [
     ...behaviorPlugins(),
-    recordScreenPlugin(), // 从 minitor-sdk/plugins 导入，录屏现在需要显式启用
+    recordScreenPlugin(), // 从 monitor-sdk/plugins 导入，录屏现在需要显式启用
     jsErrorPlugin(),
     reactErrorPlugin(),
     ...performancePlugins(),

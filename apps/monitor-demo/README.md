@@ -3,7 +3,7 @@
 `monitor-demo` 是浏览器 SDK 的本地联调应用，用来验证以下真实数据链路：
 
 ```text
-React/Vite → minitor-sdk → Go ingestion → PostgreSQL → ClickHouse
+React/Vite → monitor-sdk → Go ingestion → PostgreSQL → ClickHouse
 ```
 
 应用通过 `link:../../packages/monitor-sdk` 使用当前仓库中的 SDK 构建产物，默认上报到

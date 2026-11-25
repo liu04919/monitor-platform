@@ -1,5 +1,5 @@
 import { memo, type ComponentType, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { REACT_PROFILER_CAPABILITY } from 'minitor-sdk/plugins'
+import { REACT_PROFILER_CAPABILITY } from 'monitor-sdk/plugins'
 import { BEACON_TEST_MODE, BEACON_TEST_RUN_ID, monitor, REPORT_URL } from './monitor'
 
 type TestStatus = 'idle' | 'running' | 'done' | 'failed'
@@ -209,7 +209,7 @@ export function App() {
   return (
     <div className="console-shell">
       <header className="topbar">
-        <a className="brand" href="/"><span className="brand-cube" aria-hidden="true"></span><span>MINITOR<span>/SDK</span></span></a>
+        <a className="brand" href="/"><span className="brand-cube" aria-hidden="true"></span><span>MONITOR<span>/SDK</span></span></a>
         <nav aria-label="快捷链接"><a href="#scenarios">测试场景</a><a href="#react-lab">React 插件</a></nav>
         <div className={`server-state ${reportState === 'success' ? 'online' : ''}`}>
           <i></i>{reportState === 'success' ? 'Go ingestion 已接通' : reportState === 'failed' ? '上报失败，等待重试' : '等待首次上报'}
@@ -221,7 +221,7 @@ export function App() {
           <div className="hero-copy">
             <p className="eyebrow">BROWSER SDK / CAPABILITY LAB</p>
             <h1>把监控 SDK<br /><em>真正跑一遍。</em></h1>
-            <p className="intro">当前使用仓库内 <code>minitor-sdk</code>，数据上报到本地 Go ingestion，再写入 PostgreSQL 与 ClickHouse。</p>
+            <p className="intro">当前使用仓库内 <code>monitor-sdk</code>，数据上报到本地 Go ingestion，再写入 PostgreSQL 与 ClickHouse。</p>
             <div className="hero-actions"><button className="primary" type="button" onClick={runAll}>运行全部测试 <span>→</span></button><a href="#scenarios">逐项验证</a></div>
           </div>
           <div className="signal-card" aria-label="SDK 当前状态">

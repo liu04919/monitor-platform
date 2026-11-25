@@ -20,7 +20,7 @@
 | `reactErrorPlugin()`  | React 错误边界捕获的组件异常及组件栈                                            |
 | `vueErrorPlugin(app)` | Vue 应用错误处理器捕获的异常及组件信息                                          |
 
-React 项目使用 `plugins: [jsErrorPlugin(), reactErrorPlugin()]`；Vue 项目使用 `plugins: [jsErrorPlugin(), vueErrorPlugin(app)]`。均从 `minitor-sdk/plugins` 导入，实例不会自动安装这些插件。
+React 项目使用 `plugins: [jsErrorPlugin(), reactErrorPlugin()]`；Vue 项目使用 `plugins: [jsErrorPlugin(), vueErrorPlugin(app)]`。均从 `monitor-sdk/plugins` 导入，实例不会自动安装这些插件。
 
 React 插件安装后，通过 `monitor.getCapability('error:react-boundary')` 取得错误边界组件，并用它包裹需要保护的组件树，传入 `Fallback` 组件。注册插件本身不会自动包裹应用。错误边界不替代浏览器基础错误采集；普通事件回调和异步任务中的未捕获异常仍需 JS 插件。
 
@@ -42,9 +42,9 @@ React 插件安装后，通过 `monitor.getCapability('error:react-boundary')` �
 
 ```tsx
 import type { ComponentType } from 'react'
-import { createMonitor } from 'minitor-sdk'
-import { reactProfilerPlugin, REACT_PROFILER_CAPABILITY } from 'minitor-sdk/plugins'
-import type { MonitorProfilerProps } from 'minitor-sdk/plugins'
+import { createMonitor } from 'monitor-sdk'
+import { reactProfilerPlugin, REACT_PROFILER_CAPABILITY } from 'monitor-sdk/plugins'
+import type { MonitorProfilerProps } from 'monitor-sdk/plugins'
 
 const monitor = createMonitor({
   url: 'https://monitor.example.com/api/v1/events/batch',
@@ -83,7 +83,7 @@ const MonitorProfiler = monitor.getCapability<ComponentType<MonitorProfilerProps
 白屏规则配置在插件上，不放在 `createMonitor()` 顶层：
 
 ```ts
-import { whiteScreenPlugin } from 'minitor-sdk/plugins'
+import { whiteScreenPlugin } from 'monitor-sdk/plugins'
 
 // 放进 createMonitor({ plugins: [...] })。
 whiteScreenPlugin({
@@ -104,7 +104,7 @@ whiteScreenPlugin({
 组合安装时，将同一份配置交给 `whiteScreen` 字段即可，不要再额外安装一个同名白屏插件：
 
 ```ts
-import { stabilityPlugins } from 'minitor-sdk/plugins'
+import { stabilityPlugins } from 'monitor-sdk/plugins'
 
 stabilityPlugins({
   whiteScreen: {
@@ -127,7 +127,7 @@ stabilityPlugins({
 `stutterPlugin()` 位于 `src/stability/stutter/`，只由 LoAF 触发 `stability / stutter`。Long Tasks 和 rAF gap 提前采集，作为同一时间段的旁证附带，不独立上报；不再计算平均 FPS。AI 流式分片的 `stream_stall` 不属于这类页面卡顿，仍留在 AI 插件。
 
 ```ts
-import { stutterPlugin } from 'minitor-sdk/plugins'
+import { stutterPlugin } from 'monitor-sdk/plugins'
 
 stutterPlugin({
   durationThresholdMs: 120,
@@ -157,7 +157,7 @@ LoAF 描述主线程慢帧，不保证涵盖所有 GPU / 合成线程卡顿；�
 `crashPlugin()` 使用独立 Worker 检查主线程是否回复。它检测的是主线程长时间无响应，不保证发现进程退出、浏览器崩溃或系统杀进程；事件类型为 `stability / crash`。
 
 ```ts
-import { crashPlugin } from 'minitor-sdk/plugins'
+import { crashPlugin } from 'monitor-sdk/plugins'
 
 crashPlugin({
   intervalMs: 5000,
@@ -181,8 +181,8 @@ crashPlugin({
 ## 行为与诊断轨迹
 
 ```ts
-import { createMonitor } from 'minitor-sdk'
-import { behaviorPlugins, performancePlugins, recordScreenPlugin } from 'minitor-sdk/plugins'
+import { createMonitor } from 'monitor-sdk'
+import { behaviorPlugins, performancePlugins, recordScreenPlugin } from 'monitor-sdk/plugins'
 
 const monitor = createMonitor({
   url: 'https://monitor.example.com/api/v1/events/batch',
@@ -223,7 +223,7 @@ monitor.track('generation_started', { model: 'demo' })
 ## AI 流式响应
 
 ```ts
-import { aiStreamPlugin } from 'minitor-sdk/plugins'
+import { aiStreamPlugin } from 'monitor-sdk/plugins'
 
 const monitor = createMonitor({
   // 项目和上报配置略。

@@ -10,7 +10,7 @@
     "check": "tsc -b --pretty false"
   },
   "dependencies": {
-    "minitor-sdk": "link:../../packages/monitor-sdk",
+    "monitor-sdk": "link:../../packages/monitor-sdk",
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
   },
