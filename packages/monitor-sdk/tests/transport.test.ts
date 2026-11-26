@@ -130,8 +130,37 @@ describe('实例与生命周期', () => {
 })
 
 describe('发送与重试', () => {
+  it('重试旧批次时保留未满的新批次，直到自己的封批定时器到期', async () => {
+    const before = vi.fn()
+    const success = vi.fn()
+    fetcher.mockResolvedValueOnce(new Response(null, { status: 500 }))
+    const { monitor, ctx } = await setup({
+      batchSize: 5,
+      reportBefore: before,
+      reportSuccess: success,
+    })
+    ctx.report(event('old'))
+    await monitor.flush()
+    const original = payload()
+
+    await vi.advanceTimersByTimeAsync(990)
+    ctx.report(event('new'))
+    await vi.advanceTimersByTimeAsync(10)
+    await eventually(() => success.mock.calls.length >= 1)
+    expect(payload(1)).toEqual(original)
+    expect(before).toHaveBeenCalledTimes(1)
+
+    await vi.advanceTimersByTimeAsync(989)
+    expect(before).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    await eventually(() => success.mock.calls.length >= 2)
+    expect(fetcher).toHaveBeenCalledTimes(3)
+    expect(payload(2).events.map((item: { eventId: string }) => item.eventId)).toEqual(['new'])
+  })
+
   it('浏览器明确离线时只保留队列，恢复在线后发送且不消耗重试额度', async () => {
-    const { monitor, ctx } = await setup({ transport: { maxRetries: 0 } })
+    const success = vi.fn()
+    const { monitor, ctx } = await setup({ transport: { maxRetries: 0 }, reportSuccess: success })
     await monitor.flush()
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     ctx.report(event('offline'))
@@ -140,7 +169,7 @@ describe('发送与重试', () => {
     expect(fetcher).not.toHaveBeenCalled()
     online.mockReturnValue(true)
     window.dispatchEvent(new Event('online'))
-    await monitor.flush()
+    await eventually(() => success.mock.calls.length === 1)
     expect(fetcher).toHaveBeenCalledTimes(1)
   })
   it('Fetch 即使以 undefined 拒绝，也不能误判为成功', async () => {
@@ -313,14 +342,23 @@ describe('退出发送与容量', () => {
     expect(fetcher.mock.calls[0][1]!.keepalive).toBe(false)
   })
 
-  it('按 UTF-8 字节分批，单个超限事件被明确丢弃', async () => {
+  it('按 UTF-8 字节分批后立即发送已封好的批次，单个超限事件被丢弃', async () => {
     const drop = vi.fn()
-    const { monitor, ctx } = await setup({ transport: { maxBatchBytes: 1800 }, reportDrop: drop })
+    const success = vi.fn()
+    const { monitor, ctx } = await setup({
+      transport: { maxBatchBytes: 1800 },
+      reportDrop: drop,
+      reportSuccess: success,
+    })
     ctx.report(event('one', '中'.repeat(200)))
     ctx.report(event('two', '中'.repeat(200)))
     ctx.report(event('too-big', '中'.repeat(1000)))
+    await eventually(() => success.mock.calls.length === 1)
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(payload().events).toMatchObject([{ eventId: 'one' }])
     await monitor.flush()
     expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(payload(1).events).toMatchObject([{ eventId: 'two' }])
     for (const call of fetcher.mock.calls)
       expect(new TextEncoder().encode(call[1]!.body as string).byteLength).toBeLessThanOrEqual(1800)
     expect(drop).toHaveBeenCalledWith({ reason: 'event_too_large', eventId: 'too-big' })

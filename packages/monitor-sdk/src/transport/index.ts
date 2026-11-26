@@ -35,14 +35,14 @@ export class ReportTransport {
       this.drop,
     )
     if (typeof window !== 'undefined') {
-      window.addEventListener('online', this.resume)
+      window.addEventListener('online', this.startDrain)
       window.addEventListener('pagehide', this.exit)
       document.addEventListener('visibilitychange', this.visibility)
     }
     // Window 和 Worker 都需要消费队列；只有页面监听器依赖 window/document。
     if (typeof self !== 'undefined') {
-      this.retryTimer = setInterval(this.resume, RETRY_CHECK_MS)
-      this.resume()
+      this.retryTimer = setInterval(this.startDrain, RETRY_CHECK_MS)
+      void this.startDrain()
     }
   }
 
@@ -60,6 +60,7 @@ export class ReportTransport {
         createBatch(this.config, [...this.events, snapshot]).bytes > this.limits.maxBatchBytes
       ) {
         this.seal()
+        void this.startDrain()
       }
       this.events.push(snapshot)
       const batchSize = Number.isFinite(this.config.batchSize)
@@ -67,7 +68,7 @@ export class ReportTransport {
         : 5
       if (this.events.length >= batchSize) {
         this.seal()
-        this.resume()
+        void this.startDrain()
       } else if (!this.flushTimer) {
         this.flushTimer = setTimeout(() => {
           void this.flush()
@@ -81,12 +82,7 @@ export class ReportTransport {
   flush(): Promise<void> {
     if (this.stopped) return Promise.resolve()
     this.seal()
-    if (!this.draining) {
-      this.draining = this.drain().finally(() => {
-        this.draining = undefined
-      })
-    }
-    return this.draining
+    return this.startDrain()
   }
 
   destroy(): void {
@@ -96,7 +92,7 @@ export class ReportTransport {
     this.seal()
     clearInterval(this.retryTimer)
     if (typeof window !== 'undefined') {
-      window.removeEventListener('online', this.resume)
+      window.removeEventListener('online', this.startDrain)
       window.removeEventListener('pagehide', this.exit)
       document.removeEventListener('visibilitychange', this.visibility)
     }
@@ -129,8 +125,14 @@ export class ReportTransport {
     return task
   }
 
-  private resume = (): void => {
-    if (!this.stopped && this.canSend()) void this.flush()
+  // 只尝试发送已封好的批次，新事件继续等待自己的封批条件。
+  private startDrain = (): Promise<void> => {
+    if (!this.draining && !this.stopped && this.canSend()) {
+      this.draining = this.drain().finally(() => {
+        this.draining = undefined
+      })
+    }
+    return this.draining ?? Promise.resolve()
   }
 
   private canSend(): boolean {
@@ -144,7 +146,7 @@ export class ReportTransport {
     if (document.hidden) this.exit()
     else {
       this.exitUsed = false
-      this.resume()
+      void this.startDrain()
     }
   }
 
