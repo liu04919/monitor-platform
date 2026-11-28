@@ -140,8 +140,9 @@ describe('Fetch 业务隔离', () => {
     expect(ctx.report).not.toHaveBeenCalled()
   })
 
-  it('多个实例可乱序销毁，销毁后的实例不再报告并最终恢复原生 Fetch', async () => {
-    const original = vi.fn().mockResolvedValue(new Response())
+  it('多个实例乱序销毁时保留仍活跃的采集，停用层只转发请求', async () => {
+    const response = new Response()
+    const original = vi.fn().mockResolvedValue(response)
     vi.stubGlobal('fetch', original)
     const a = context(),
       b = context()
@@ -155,7 +156,27 @@ describe('Fetch 业务隔离', () => {
     expect(a.getBreadcrumbs()).toEqual([])
     expect(b.getBreadcrumbs()).toHaveLength(1)
     disposeB()
-    expect(window.fetch).toBe(original)
+    expect(await window.fetch('/after-destroy')).toBe(response)
+    expect(original).toHaveBeenCalledTimes(2)
+    expect(a.report).not.toHaveBeenCalled()
+    expect(b.report).toHaveBeenCalledTimes(1)
+  })
+
+  it('销毁时保留后来安装的第三方 Fetch 包装', async () => {
+    const response = new Response()
+    const original = vi.fn().mockResolvedValue(response)
+    vi.stubGlobal('fetch', original)
+    const ctx = context()
+    const dispose = instrumentFetch(ctx)
+    const previous = window.fetch
+    const external: typeof fetch = (...args) => previous.apply(window, args)
+    window.fetch = external
+
+    dispose()
+    expect(window.fetch).toBe(external)
+    expect(await window.fetch('/business')).toBe(response)
+    expect(original).toHaveBeenCalledTimes(1)
+    expect(ctx.report).not.toHaveBeenCalled()
   })
 
   it('销毁时仍在途的业务 Fetch 不再产生监控事件', async () => {

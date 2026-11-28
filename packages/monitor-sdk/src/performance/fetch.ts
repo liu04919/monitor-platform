@@ -3,12 +3,6 @@ import { safely } from '../common/safe'
 import { addHttpBreadcrumb, isTelemetryRequest } from '../breadcrumbs/http'
 import type { MonitorContext, PerformanceEvent } from '../types'
 
-// 浏览器只有一个 Fetch 入口；记录本插件包装链，允许实例按任意顺序销毁。
-const wrappers = new WeakMap<
-  typeof window.fetch,
-  { original: typeof window.fetch; active: () => boolean }
->()
-
 function getFetchUrl(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
   if (input instanceof URL) return input.href
@@ -75,6 +69,7 @@ export default function fetch(ctx: MonitorContext): () => void {
   let active = true
 
   function newFetch(this: Window, input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+    if (!active) return originalFetch.call(this, input, init)
     const startTime = performance.now()
     // 原请求的参数、this、Response 和异常都原样传递；不读取响应体。
     const request = originalFetch.call(this, input, init)
@@ -134,16 +129,11 @@ export default function fetch(ctx: MonitorContext): () => void {
   }
 
   window.fetch = newFetch
-  wrappers.set(newFetch, { original: originalFetch, active: () => active })
 
   return () => {
+    if (!active) return
     active = false
-    if (window.fetch === newFetch) {
-      let restored = originalFetch
-      while (wrappers.has(restored) && !wrappers.get(restored)!.active()) {
-        restored = wrappers.get(restored)!.original
-      }
-      window.fetch = restored
-    }
+    // 外层如果还有别的包装，就保留入口，本层停用后只转发。
+    if (window.fetch === newFetch) window.fetch = originalFetch
   }
 }

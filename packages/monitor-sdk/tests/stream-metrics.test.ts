@@ -434,7 +434,7 @@ describe('AI 流异常、取消与销毁', () => {
     expect(events).toEqual([])
   })
 
-  it('多个实例乱序销毁，已销毁包装不复活，最后恢复 Fetch', async () => {
+  it('多个实例乱序销毁时，停用层透传原始响应且不再采集', async () => {
     const s = source()
     const a = setup(),
       b = setup()
@@ -445,7 +445,12 @@ describe('AI 流异常、取消与销毁', () => {
     expect(a.events).toEqual([])
     expect(b.events).toHaveLength(1)
     b.dispose()
-    expect(window.fetch).toBe(s.fetch)
+    const next = new Response('after destroy')
+    s.fetch.mockResolvedValueOnce(next)
+    expect(await window.fetch('/api/chat')).toBe(next)
+    expect(s.fetch).toHaveBeenCalledTimes(2)
+    expect(a.events).toEqual([])
+    expect(b.events).toHaveLength(1)
   })
 
   it('不覆盖外部包装，遗留已销毁层只透传', async () => {

@@ -6,9 +6,6 @@ import { observeStreamResponse } from './body'
 import { createStreamMeasurement } from './measurement'
 import type { StreamMeasurement } from './measurement'
 
-// 与 HTTP 采集器相同：只管理本插件的包装，不能覆盖其他库后来安装的 Fetch。
-const wrappers = new WeakMap<typeof fetch, { original: typeof fetch; active: () => boolean }>()
-
 function getRequestUrl(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
   if (input instanceof URL) return input.href
@@ -101,6 +98,7 @@ export function aiStreamPlugin(input: AiStreamPluginOptions = {}): MonitorPlugin
       }
 
       async function measuredFetch(this: Window, input: RequestInfo | URL, init?: RequestInit) {
+        if (!active) return originalFetch.call(this, input, init)
         const requestStart = performance.now()
         // 先发业务请求；getMeta 和 report 的异常不能阻止或重复发起它。
         const request = originalFetch.call(this, input, init)
@@ -134,21 +132,13 @@ export function aiStreamPlugin(input: AiStreamPluginOptions = {}): MonitorPlugin
       }
 
       window.fetch = measuredFetch
-      wrappers.set(measuredFetch, { original: originalFetch, active: () => active })
       return () => {
         if (!active) return
         active = false
         timers.forEach((timer) => window.clearTimeout(timer))
         timers.clear()
-        if (window.fetch === measuredFetch) {
-          let restored = originalFetch
-          while (true) {
-            const wrapper = wrappers.get(restored)
-            if (!wrapper || wrapper.active()) break
-            restored = wrapper.original
-          }
-          window.fetch = restored
-        }
+        // 外层如果还有别的包装，就保留入口，本层停用后只转发。
+        if (window.fetch === measuredFetch) window.fetch = originalFetch
       }
     },
   }
