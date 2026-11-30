@@ -6,6 +6,8 @@ import { observeStreamResponse } from './body'
 import { createStreamMeasurement } from './measurement'
 import type { StreamMeasurement } from './measurement'
 
+export type { AiStreamPluginOptions } from '../types'
+
 function getRequestUrl(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
   if (input instanceof URL) return input.href

@@ -10,6 +10,35 @@
 - `src/breadcrumbs`：实例级诊断轨迹、过滤与有界快照。
 - `src/replay`：单独启用的 rrweb 录屏。
 
+## 按需导入插件
+
+使用 `monitor-sdk/plugins/<名称>` 可以直接导入单个插件。原有 `monitor-sdk/plugins` 总入口仍可使用，适合使用插件组合（如 `performancePlugins()`）。导入模块后，由 `createMonitor({ plugins: [...] })` 安装选中的插件。
+
+不使用 React 的项目请从所需的插件子路径导入。总入口还导出了 React 插件，使用这些插件时由宿主应用提供 React。录屏子路径带有构建时打包的 rrweb，无需另外安装 rrweb。
+
+```ts
+import { createMonitor } from 'monitor-sdk'
+import { clsPlugin } from 'monitor-sdk/plugins/cls'
+import { jsErrorPlugin } from 'monitor-sdk/plugins/js-error'
+
+const monitor = createMonitor({
+  url: 'https://monitor.example.com/api/v1/events/batch',
+  appId: 'your-project-id',
+  projectName: 'Example',
+  publicKey: 'your-public-key',
+  plugins: [clsPlugin(), jsErrorPlugin()],
+})
+```
+
+| 类别 | `monitor-sdk/plugins/` 下的子路径 |
+| --- | --- |
+| 错误 | `js-error`、`react-error`、`vue-error` |
+| 性能 | `cls`、`fcp`、`fp`、`lcp`、`load`、`resource`、`fetch`、`xhr` |
+| 行为 | `click`、`navigation`、`pv` |
+| 稳定性 | `crash`、`stutter`、`white-screen` |
+| AI | `ai-stream`、`react-profiler` |
+| 录屏 | `record-screen` |
+
 ## 错误采集
 
 错误采集只提供三个插件，按运行环境组合使用：
@@ -20,7 +49,7 @@
 | `reactErrorPlugin()`  | React 错误边界捕获的组件异常及组件栈                                            |
 | `vueErrorPlugin(app)` | Vue 应用错误处理器捕获的异常及组件信息                                          |
 
-React 项目使用 `plugins: [jsErrorPlugin(), reactErrorPlugin()]`；Vue 项目使用 `plugins: [jsErrorPlugin(), vueErrorPlugin(app)]`。均从 `monitor-sdk/plugins` 导入，实例不会自动安装这些插件。
+React 项目使用 `plugins: [jsErrorPlugin(), reactErrorPlugin()]`；Vue 项目使用 `plugins: [jsErrorPlugin(), vueErrorPlugin(app)]`。分别从 `monitor-sdk/plugins/js-error`、`monitor-sdk/plugins/react-error` 或 `monitor-sdk/plugins/vue-error` 导入所需插件。
 
 React 插件安装后，通过 `monitor.getCapability('error:react-boundary')` 取得错误边界组件，并用它包裹需要保护的组件树，传入 `Fallback` 组件。注册插件本身不会自动包裹应用。错误边界不替代浏览器基础错误采集；普通事件回调和异步任务中的未捕获异常仍需 JS 插件。
 
@@ -180,7 +209,7 @@ crashPlugin({
 
 ## 布局偏移统计（CLS）
 
-`performancePlugins()` 默认包含 `clsPlugin()`，也可从 `monitor-sdk/plugins` 单独导入。它读取浏览器的 `layout-shift` 条目，排除 `hadRecentInput`，并取分数最高的会话窗口。相邻位移间隔不足 1 秒且距窗口首条不足 5 秒时才合并。
+`performancePlugins()` 默认包含 `clsPlugin()`，也可从 `monitor-sdk/plugins/cls` 单独导入。它读取浏览器的 `layout-shift` 条目，排除 `hadRecentInput`，并取分数最高的会话窗口。相邻位移间隔不足 1 秒且距窗口首条不足 5 秒时才合并。
 
 首次隐藏或离开页面时，上报一条 `performance / web_vital`，其中 `payload.name` 为 `CLS`，`unit` 为 `score`。无位移时分数为 `0`，浏览器不支持 `layout-shift` 时跳过采集。
 

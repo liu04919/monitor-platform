@@ -5,10 +5,10 @@ import type { AiPerformancePluginOptions } from './types'
 import type { AiEvent, PerformanceEvent } from '../types'
 export { aiStreamPlugin, reactProfilerPlugin }
 export { createMonitorProfiler, REACT_PROFILER_CAPABILITY } from './reactProfiler'
+export type { MonitorProfilerProps } from './reactProfiler'
 export type {
   AiPerformancePluginOptions,
   AiStreamPluginOptions,
-  MonitorProfilerProps,
   ReactProfilerOptions,
 } from './types'
 export type AiStreamMetric = AiEvent & {

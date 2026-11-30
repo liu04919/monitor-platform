@@ -1,5 +1,5 @@
 import { createEventBase } from '../common/event'
-import type { MonitorContext, PerformanceEvent } from '../types'
+import type { MonitorContext, MonitorPlugin, PerformanceEvent } from '../types'
 
 function isSupportPaintObserver(): boolean {
   return (
@@ -7,7 +7,12 @@ function isSupportPaintObserver(): boolean {
   )
 }
 
-export default function observerFCP(ctx: MonitorContext): void {
+export const fcpPlugin = (): MonitorPlugin => ({
+  name: 'performance:fcp',
+  setup: observerFCP,
+})
+
+function observerFCP(ctx: MonitorContext): void {
   if (!isSupportPaintObserver()) {
     return
   }

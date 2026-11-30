@@ -1,5 +1,5 @@
 import { createEventBase } from '../common/event'
-import type { MonitorContext, PerformanceEvent } from '../types'
+import type { MonitorContext, MonitorPlugin, PerformanceEvent } from '../types'
 
 function getLoadDuration(): number {
   const navigationEntry = performance.getEntriesByType('navigation')[0] as
@@ -32,7 +32,12 @@ function reportLoadTime(ctx: MonitorContext): void {
   ctx.report(reportData)
 }
 
-export default function observePageLoadTime(ctx: MonitorContext): void {
+export const loadPlugin = (): MonitorPlugin => ({
+  name: 'performance:load',
+  setup: observePageLoadTime,
+})
+
+function observePageLoadTime(ctx: MonitorContext): void {
   const navigationEntry = performance.getEntriesByType('navigation')[0] as
     | PerformanceNavigationTiming
     | undefined

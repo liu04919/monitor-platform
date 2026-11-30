@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -19,6 +20,16 @@
       "types": "./dist/plugins/index.d.ts",
       "import": "./dist/plugins/index.js",
       "require": "./dist/plugins/index.cjs"
+    },
+    "./plugins/*": {
+      "import": {
+        "types": "./dist/plugins/*.d.ts",
+        "default": "./dist/plugins/*.js"
+      },
+      "require": {
+        "types": "./dist/plugins/*.d.cts",
+        "default": "./dist/plugins/*.cjs"
+      }
     }
   },
   "scripts": {
@@ -55,6 +66,9 @@
     "happy-dom": "^20.14.3",
     "playwright": "^1.63.0",
     "prettier": "3.8.3",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "rrweb": "2.0.0-alpha.4",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.59.3",
@@ -63,11 +77,18 @@
   "dependencies": {
     "idb": "^8.0.3",
     "js-base64": "^3.7.8",
-    "pako": "^2.1.0",
-    "rrweb": "2.0.0-alpha.4"
+    "pako": "^2.1.0"
   },
   "peerDependencies": {
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   }
 }

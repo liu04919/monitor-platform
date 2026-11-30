@@ -11,6 +11,8 @@ import {
   type WorkerMessage,
 } from './types'
 
+export type { HeartbeatOptions } from './types'
+
 // 构建时把独立的 worker.ts 编译、打包后内嵌；使用 SDK 的应用不需要额外配置 Worker 路径。
 declare const __MONITOR_HEARTBEAT_WORKER__: string
 

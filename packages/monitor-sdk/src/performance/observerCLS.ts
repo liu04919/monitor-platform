@@ -1,12 +1,17 @@
 import { createEventBase } from '../common/event'
-import type { MonitorContext } from '../types'
+import type { MonitorContext, MonitorPlugin } from '../types'
 
 interface LayoutShiftEntry extends PerformanceEntry {
   value: number
   hadRecentInput: boolean
 }
 
-export default function observerCLS(ctx: MonitorContext): void {
+export const clsPlugin = (): MonitorPlugin => ({
+  name: 'performance:cls',
+  setup: observerCLS,
+})
+
+function observerCLS(ctx: MonitorContext): void {
   if (
     typeof PerformanceObserver === 'undefined' ||
     !PerformanceObserver.supportedEntryTypes?.includes('layout-shift')

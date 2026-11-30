@@ -1,9 +1,17 @@
 import { Profiler } from 'react'
-import type { ProfilerOnRenderCallback } from 'react'
+import type { ProfilerOnRenderCallback, ReactNode } from 'react'
 import { createEventBase } from '../common/event'
 import { safely } from '../common/safe'
 import type { MonitorContext, MonitorPlugin, PerformanceEvent } from '../types'
-import type { MonitorProfilerProps, ReactProfilerOptions } from './types'
+import type { ReactProfilerOptions } from './types'
+
+export type { ReactProfilerOptions } from './types'
+
+export type MonitorProfilerProps = {
+  id: string
+  children: ReactNode
+  disabled?: boolean
+}
 
 export const REACT_PROFILER_CAPABILITY = 'ai-performance:react-profiler'
 

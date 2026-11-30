@@ -1,5 +1,5 @@
 import { createEventBase } from '../common/event'
-import type { MonitorContext, PerformanceEvent } from '../types'
+import type { MonitorContext, MonitorPlugin, PerformanceEvent } from '../types'
 
 interface LargestContentfulPaintEntry extends PerformanceEntry {
   size: number
@@ -13,7 +13,12 @@ function isSupportLCPObserver(): boolean {
   )
 }
 
-export default function observerLCP(ctx: MonitorContext): void {
+export const lcpPlugin = (): MonitorPlugin => ({
+  name: 'performance:lcp',
+  setup: observerLCP,
+})
+
+function observerLCP(ctx: MonitorContext): void {
   if (!isSupportLCPObserver()) {
     return
   }

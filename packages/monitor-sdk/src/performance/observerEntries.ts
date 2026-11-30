@@ -1,5 +1,5 @@
 import { createEventBase } from '../common/event'
-import type { MonitorContext, PerformanceEvent } from '../types'
+import type { MonitorContext, MonitorPlugin, PerformanceEvent } from '../types'
 
 interface ResourceTimingData {
   name: string
@@ -74,7 +74,12 @@ function formatResourceEntry(entry: PerformanceResourceTiming): ResourceTimingDa
   }
 }
 
-export default function observerEntries(ctx: MonitorContext): void {
+export const resourcePlugin = (): MonitorPlugin => ({
+  name: 'performance:resource',
+  setup: observerEntries,
+})
+
+function observerEntries(ctx: MonitorContext): void {
   if (!isSupportResourceObserver()) {
     return
   }

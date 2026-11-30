@@ -2,7 +2,7 @@ import { createEventBase } from '../common/event'
 import { safely } from '../common/safe'
 import { addHttpBreadcrumb, isTelemetryRequest } from '../breadcrumbs/http'
 import { urlToJson } from '../common/utils'
-import type { MonitorContext, PerformanceEvent } from '../types'
+import type { MonitorContext, MonitorPlugin, PerformanceEvent } from '../types'
 
 declare global {
   interface XMLHttpRequest {
@@ -49,6 +49,11 @@ function serializeBody(body: Document | XMLHttpRequestBodyInit | null | undefine
 
   return '[Unsupported Body]'
 }
+
+export const xhrPlugin = (): MonitorPlugin => ({
+  name: 'performance:xhr',
+  setup: xhr,
+})
 
 export default function xhr(ctx: MonitorContext): () => void {
   const originalProto = XMLHttpRequest.prototype

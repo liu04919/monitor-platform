@@ -1,7 +1,7 @@
 import { createEventBase } from '../common/event'
 import { safely } from '../common/safe'
 import { addHttpBreadcrumb, isTelemetryRequest } from '../breadcrumbs/http'
-import type { MonitorContext, PerformanceEvent } from '../types'
+import type { MonitorContext, MonitorPlugin, PerformanceEvent } from '../types'
 
 function getFetchUrl(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
@@ -59,6 +59,11 @@ function getFetchParams(input: RequestInfo | URL, init?: RequestInit): string {
 
   return JSON.stringify(Object.fromEntries(url.searchParams.entries()))
 }
+
+export const fetchPlugin = (): MonitorPlugin => ({
+  name: 'performance:fetch',
+  setup: fetch,
+})
 
 export default function fetch(ctx: MonitorContext): () => void {
   if (typeof window.fetch !== 'function') {

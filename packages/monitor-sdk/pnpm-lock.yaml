@@ -17,15 +17,6 @@ importers:
       pako:
         specifier: ^2.1.0
         version: 2.2.0
-      react:
-        specifier: ^19.2.6
-        version: 19.2.8
-      react-dom:
-        specifier: ^19.2.6
-        version: 19.2.8(react@19.2.8)
-      rrweb:
-        specifier: 2.0.0-alpha.4
-        version: 2.0.0-alpha.4
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -69,6 +60,15 @@ importers:
       prettier:
         specifier: 3.8.3
         version: 3.8.3
+      react:
+        specifier: ^19.2.6
+        version: 19.2.8
+      react-dom:
+        specifier: ^19.2.6
+        version: 19.2.8(react@19.2.8)
+      rrweb:
+        specifier: 2.0.0-alpha.4
+        version: 2.0.0-alpha.4
       tsup:
         specifier: ^8.5.1
         version: 8.5.1(postcss@8.5.26)(typescript@5.9.3)

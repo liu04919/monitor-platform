@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-
 export type AiStreamKind = 'chat' | 'resume' | 'custom'
 
 export type AiStreamPluginOptions = {
@@ -22,12 +20,6 @@ export type ReactProfilerOptions = {
   maxCommitCount?: number
   /** actualDuration 的慢渲染门槛，默认 16ms；0 表示所有渲染均计入。 */
   slowRenderThresholdMs?: number
-}
-
-export type MonitorProfilerProps = {
-  id: string
-  children: ReactNode
-  disabled?: boolean
 }
 
 export type AiPerformancePluginOptions = {
