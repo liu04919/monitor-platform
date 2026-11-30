@@ -131,14 +131,16 @@ Fetch 使用 `application/json`；跨源 `sendBeacon` 使用 CORS 简单请求�
 
 | 字段 | 类型 | 必填 | 含义 |
 | --- | --- | --- | --- |
-| `name` | string | 是 | 指标名称，例如 `FCP`、`page-load`、`fetch` 或 `react-render`。 |
+| `name` | string | 是 | 指标名称，例如 `FCP`、`CLS`、`page-load`、`fetch` 或 `react-render`。 |
 | `value` | number | 是 | 指标数值，必须是有限数字。是否允许负数由具体指标决定。 |
-| `unit` | string | 是 | `ms`、`bytes` 或 `count`。 |
+| `unit` | string | 是 | `ms`、`bytes`、`count` 或 `score`（无量纲分数）。 |
 | `attributes` | object | 否 | 该类指标特有的补充信息，不能代替稳定的公共字段。 |
 
 后端第一版保存完整 attributes，不对其中每个键建立统一 DTO。查询和聚合真正需要某个属性时，再把该属性提升为明确字段。
 
 参考：`contracts/examples/performance-batch-v2.json` 覆盖五种性能事件。
+
+`CLS` 使用 `eventType: "web_vital"` 和 `unit: "score"`。SDK 忽略浏览器标记为近期用户输入的位移，按相邻间隔不足 1 秒、距首条不足 5 秒划分窗口，取最大窗口总分。每个实例首次隐藏或离开页面时上报一次，无意外位移时上报 `0`。
 
 `react_render` 按 Profiler ID 汇总：`payload.value` 是窗口内 React `actualDuration` 之和，单位 `ms`，不是 DOM 提交耗时。`attributes` 包含 `id`、`windowStart`、`windowEnd`、`commitCount`、`mountCount`、`updateCount`、`nestedUpdateCount`、`actualDurationMax`、`baseDurationMax` 和 `slowRenderCount`。三个阶段次数之和等于回调总次数 `commitCount`；慢渲染按配置的渲染耗时门槛判断，不代表 LoAF 卡顿事件。
 

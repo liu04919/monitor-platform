@@ -147,7 +147,7 @@ export interface PerformancePayload {
 
   value: number
 
-  unit: 'ms' | 'bytes' | 'count'
+  unit: 'ms' | 'bytes' | 'count' | 'score'
 
   /**
    * 只存这一类性能指标特有的数据。

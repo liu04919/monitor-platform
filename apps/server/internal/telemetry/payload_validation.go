@@ -32,7 +32,7 @@ func validateEventPayload(event Event, eventPrefix string) error {
 			return err
 		}
 
-		return validateMetricPayload(payload, payloadField)
+		return validateMetricPayload(payload, event.Category, payloadField)
 	case CategoryBehavior:
 		var payload BehaviorPayload
 		if err := decodePayload(event.Payload, &payload, payloadField); err != nil {
@@ -95,7 +95,7 @@ func validateErrorMechanism(mechanism ErrorMechanism, prefix string) error {
 	return nil
 }
 
-func validateMetricPayload(payload MetricPayload, prefix string) error {
+func validateMetricPayload(payload MetricPayload, category Category, prefix string) error {
 	if strings.TrimSpace(payload.Name) == "" {
 		return invalid(prefix+".name", "is required")
 	}
@@ -108,8 +108,12 @@ func validateMetricPayload(payload MetricPayload, prefix string) error {
 
 	switch payload.Unit {
 	case MetricUnitMilliseconds, MetricUnitBytes, MetricUnitCount:
+	case MetricUnitScore:
+		if category != CategoryPerformance {
+			return invalid(prefix+".unit", "score is only supported for performance metrics")
+		}
 	default:
-		return invalid(prefix+".unit", "must be ms, bytes, or count")
+		return invalid(prefix+".unit", "unsupported metric unit")
 	}
 
 	if len(payload.Attributes) > 0 && !isJSONObject(payload.Attributes) {

@@ -10,6 +10,7 @@ export type {
   StutterOptions,
 } from '../stability'
 export {
+  clsPlugin,
   fcpPlugin,
   fetchPlugin,
   fpPlugin,

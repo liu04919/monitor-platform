@@ -163,11 +163,20 @@ func TestPayloadValidationPreservesValidZeroValues(t *testing.T) {
 	batch.Events[0].EventType = "web_vital"
 	batch.Events[0].Level = nil
 	batch.Events[0].Breadcrumbs = nil
-	batch.Events[0].Payload = json.RawMessage(`{"name":"CLS","value":0,"unit":"count"}`)
+	batch.Events[0].Payload = json.RawMessage(`{"name":"CLS","value":0,"unit":"score"}`)
 
 	if err := ValidateBatch(batch); err != nil {
 		t.Fatalf("validate zero metric and false handled values: %v", err)
 	}
+}
+
+func TestMetricScoreIsOnlyAcceptedForPerformance(t *testing.T) {
+	batch := validTelemetryBatch()
+	batch.Events[0].Category = CategoryAI
+	batch.Events[0].EventType = "stream_metric"
+	batch.Events[0].Level = nil
+	batch.Events[0].Payload = json.RawMessage(`{"name":"ai-stream","value":0.18,"unit":"score"}`)
+	assertFieldError(t, ValidateBatch(batch), "events[0].payload.unit")
 }
 
 func TestPayloadValidationRejectsNonFiniteProgrammaticValues(t *testing.T) {
@@ -181,7 +190,7 @@ func TestPayloadValidationRejectsNonFiniteProgrammaticValues(t *testing.T) {
 
 		assertFieldError(
 			t,
-			validateMetricPayload(payload, "events[0].payload"),
+			validateMetricPayload(payload, CategoryPerformance, "events[0].payload"),
 			"events[0].payload.value",
 		)
 	})

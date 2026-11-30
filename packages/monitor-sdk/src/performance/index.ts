@@ -2,6 +2,7 @@ import fetch from './fetch'
 import observerEntries from './observerEntries'
 import observerLCP from './observerLCP'
 import observerFCP from './observerFCP'
+import observerCLS from './observerCLS'
 import observerLoad from './observerLoad'
 import observerPaint from './observerPaint'
 import xhr from './xhr'
@@ -32,6 +33,11 @@ export const fcpPlugin = (): MonitorPlugin => ({
   setup: observerFCP,
 })
 
+export const clsPlugin = (): MonitorPlugin => ({
+  name: 'performance:cls',
+  setup: observerCLS,
+})
+
 export const loadPlugin = (): MonitorPlugin => ({
   name: 'performance:load',
   setup: observerLoad,
@@ -47,6 +53,7 @@ export const performancePlugins = (): MonitorPlugin[] => [
   resourcePlugin(),
   lcpPlugin(),
   fcpPlugin(),
+  clsPlugin(),
   loadPlugin(),
   fpPlugin(),
   xhrPlugin(),

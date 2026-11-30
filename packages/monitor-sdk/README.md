@@ -178,6 +178,12 @@ crashPlugin({
 
 源码位于 `src/stability/heartbeat/`：`index.ts` 管主线程及页面生命周期，`watchdog.ts` 管心跳计时，`worker.ts` 管 Worker 入口与上报，`types.ts` 定义选项和线程消息。构建时将 Worker TypeScript 及其依赖打包为独立脚本再内嵌，应用无需配置额外 Worker 文件。使用 CSP 的站点需要允许该 Blob Worker（`worker-src`），Worker 上报也需要满足 `connect-src` 和服务端 CORS；创建或运行失败时只停止本插件，不中断业务初始化。
 
+## 布局偏移统计（CLS）
+
+`performancePlugins()` 默认包含 `clsPlugin()`，也可从 `monitor-sdk/plugins` 单独导入。它读取浏览器的 `layout-shift` 条目，排除 `hadRecentInput`，并取分数最高的会话窗口。相邻位移间隔不足 1 秒且距窗口首条不足 5 秒时才合并。
+
+首次隐藏或离开页面时，上报一条 `performance / web_vital`，其中 `payload.name` 为 `CLS`，`unit` 为 `score`。无位移时分数为 `0`，浏览器不支持 `layout-shift` 时跳过采集。
+
 ## 行为与诊断轨迹
 
 ```ts

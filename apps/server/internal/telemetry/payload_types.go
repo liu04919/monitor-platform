@@ -18,6 +18,7 @@ const (
 	MetricUnitMilliseconds MetricUnit = "ms"
 	MetricUnitBytes        MetricUnit = "bytes"
 	MetricUnitCount        MetricUnit = "count"
+	MetricUnitScore        MetricUnit = "score"
 )
 
 type StackFrame struct {
